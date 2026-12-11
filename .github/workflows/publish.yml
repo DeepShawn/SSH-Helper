@@ -41,11 +41,10 @@ jobs:
           tag_commit="$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")"
           gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN" |
             jq -e --arg sha "$tag_commit" '
-              .head_sha == $sha and .path == ".github/workflows/build.yml"
-              and .status == "completed" and .event == "push"
+              .head_sha == $sha and .path == ".github/workflows/build.yml" and .event == "push"
             '
           gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN/jobs" |
-            jq -e '.jobs | any(.name == "android" and .conclusion == "success")'
+            jq -e '.jobs | any(.name == "android" and .status == "completed" and .conclusion == "success")'
       - uses: actions/download-artifact@v6
         with:
           github-token: ${{ github.token }}
