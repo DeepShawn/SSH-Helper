@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111114">
+  <meta name="description" content="SSH Helper 的响应式工作台演示。体验主机管理、终端、SFTP 和快捷命令。">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <title>SSH Helper</title>
+  <style>
+    html,body{margin:0;height:100%;background:#111114;color:#f4f0f0;font-family:system-ui,sans-serif}
+    #boot{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:13px;font-weight:600}
+    #boot-mark{display:grid;place-content:center;background:#ffa978;border-radius:13px;width:52px;height:52px;color:#211510;font:700 22px monospace}
+  </style>
+</head>
+<body>
+  <div id="boot" role="status"><span id="boot-mark">&gt;_</span><span>SSH Helper</span></div>
+  <script>
+    window.addEventListener('flutter-first-frame', () => document.getElementById('boot').remove(), {once:true});
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
