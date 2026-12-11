@@ -60,16 +60,18 @@ jobs:
           apksigner="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name apksigner -type f | sort -V | tail -n 1)"
           test -x "$apksigner"
           for abi in arm64-v8a armeabi-v7a x86_64; do
-            apk="source-artifacts/ssh-helper-android-test-apks/app-$abi-release.apk"
+            apk="$(find source-artifacts -type f -name "app-$abi-release.apk" -print -quit)"
+            test -f "$apk"
             "$apksigner" verify "$apk"
             unzip -p "$apk" assets/flutter_assets/LICENSE | cmp - LICENSE
             cp "$apk" "$release_dir/SSH-Helper-$version-Android-$abi.apk"
           done
-          windows="$PWD/source-artifacts/ssh-helper-windows-x64"
-          if [[ -f "$windows/ssh_helper.exe" ]]; then
+          windows_exe="$(find "$PWD/source-artifacts" -type f -name ssh_helper.exe -print -quit)"
+          if [[ -n "$windows_exe" ]]; then
+            windows="$(dirname "$windows_exe")"
             (cd "$windows" && zip -qr "$release_dir/SSH-Helper-$version-Windows-x64.zip" .)
           fi
-          ios="source-artifacts/ssh-helper-ios-unsigned/ssh-helper-ios-unsigned.zip"
+          ios="$(find source-artifacts -type f -name ssh-helper-ios-unsigned.zip -print -quit)"
           if [[ -f "$ios" ]]; then
             cp "$ios" "$release_dir/SSH-Helper-$version-iOS-unsigned.zip"
           fi
