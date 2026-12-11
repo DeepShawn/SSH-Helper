@@ -92,6 +92,28 @@ const _guides = [
       code: 'ssh -L 127.0.0.1:8080:127.0.0.1:80 ubuntu@server.example.com',
     ),
   ]),
+  _Guide('运维与桌面', LucideIcons.wrench, [
+    (
+      title: '部署镜像或 Compose 项目',
+      body: '在「运维工具」中选择 SSH 会话，填写镜像、容器名和映射端口。默认仅绑定服务器的 127.0.0.1。使用 Compose 时，可先通过 SFTP 上传配置文件，再填写服务器上的绝对路径。',
+      code: null,
+    ),
+    (
+      title: '审阅系统操作',
+      body: '可查看主机、进程、服务和监听端口，安装服务、管理 Linux 账号及 UFW 或 firewalld 规则。预览中会显示目标主机、命令和影响。需要 sudo 口令的操作可插入终端，按提示输入。',
+      code: null,
+    ),
+    (
+      title: '用 SSH 隧道连接桌面',
+      body: '连接已配置桌面服务的 SSH 主机，从「远程桌面」选择 VNC 或 RDP。VNC 在应用内打开。RDP 使用系统客户端，也可复制地址或保存 RDP 文件。保持 SSH 会话打开以维持隧道。',
+      code: null,
+    ),
+    (
+      title: '设置入站来源',
+      body: '防火墙表单支持按来源 IP 或 CIDR 放行 TCP 和 UDP。公有云实例还可能受云安全组限制。',
+      code: null,
+    ),
+  ]),
   _Guide('连接排查', LucideIcons.circleHelp, [
     (
       title: '连接超时或遭拒',

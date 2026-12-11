@@ -17,6 +17,7 @@ class Overview extends StatelessWidget {
     required this.onFavorite,
     required this.onNew,
     required this.onGuide,
+    required this.onOperations,
     required this.onHosts,
     required this.onSnippets,
     required this.onInsert,
@@ -32,6 +33,7 @@ class Overview extends StatelessWidget {
   final ValueChanged<Snippet> onInsert;
   final VoidCallback onNew;
   final VoidCallback onGuide;
+  final VoidCallback onOperations;
   final VoidCallback onHosts;
   final VoidCallback onSnippets;
 
@@ -52,7 +54,7 @@ class Overview extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Hero(onNew: onNew, onGuide: onGuide),
+          _Hero(onNew: onNew, onGuide: onGuide, onOperations: onOperations),
           const SizedBox(height: 23),
           SectionTitle(
             '我的主机',
@@ -265,9 +267,14 @@ class _ShortcutRow extends StatelessWidget {
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.onNew, required this.onGuide});
+  const _Hero({
+    required this.onNew,
+    required this.onGuide,
+    required this.onOperations,
+  });
   final VoidCallback onNew;
   final VoidCallback onGuide;
+  final VoidCallback onOperations;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -365,6 +372,11 @@ class _Hero extends StatelessWidget {
                         '连接指南',
                         icon: LucideIcons.bookOpen,
                         onPressed: onGuide,
+                      ),
+                      ActionButton(
+                        '运维工具',
+                        icon: LucideIcons.wrench,
+                        onPressed: onOperations,
                       ),
                     ],
                   ),

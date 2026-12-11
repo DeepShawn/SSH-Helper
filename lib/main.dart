@@ -15,6 +15,7 @@ import 'ui/files_page.dart';
 import 'ui/forward_dialog.dart';
 import 'ui/guide_page.dart';
 import 'ui/host_cards.dart';
+import 'ui/operations_page.dart';
 import 'ui/overview.dart';
 import 'ui/settings_page.dart';
 import 'ui/snippets_page.dart';
@@ -57,6 +58,7 @@ enum _Page {
   hosts('主机管理', LucideIcons.server),
   terminal('终端', LucideIcons.squareTerminal),
   files('文件传输', LucideIcons.folderOpen),
+  operations('运维工具', LucideIcons.wrench),
   snippets('快捷命令', LucideIcons.zap),
   guide('使用手册', LucideIcons.bookOpen),
   settings('设置', LucideIcons.settings);
@@ -189,13 +191,18 @@ class _WorkspaceState extends State<_Workspace> {
     }
   }
 
-  Future<void> _pickHost({bool filesOnly = false}) async {
+  Future<void> _pickHost({bool filesOnly = false, _Page? landing}) async {
     final host = await showDialog<HostProfile>(
       context: context,
       builder: (_) => _HostPicker(hosts: _store.hosts),
     );
     if (host != null && mounted) {
-      await _connect(host, filesOnly: filesOnly, forceNew: !filesOnly);
+      await _connect(
+        host,
+        filesOnly: filesOnly,
+        forceNew: !filesOnly,
+        landing: landing,
+      );
     }
   }
 
@@ -203,8 +210,9 @@ class _WorkspaceState extends State<_Workspace> {
     HostProfile host, {
     bool filesOnly = false,
     bool forceNew = false,
+    _Page? landing,
   }) async {
-    final destination = filesOnly ? _Page.files : _Page.terminal;
+    final destination = landing ?? (filesOnly ? _Page.files : _Page.terminal);
     if (!forceNew) {
       final candidates = _sessions.where(
         (session) =>
@@ -333,10 +341,16 @@ class _WorkspaceState extends State<_Workspace> {
       feedback(context, '请先打开并选择一个已连接的终端会话。');
       return;
     }
+    _insertCommand(session, snippet.command);
+  }
+
+  void _insertCommand(WorkspaceSession session, String command) {
+    if (!session.terminalReady || !_sessions.contains(session)) return;
+    if (session != _active) _select(session);
     if (_page != _Page.overview && _page != _Page.terminal) {
       _navigate(_Page.terminal);
     }
-    session.insert(snippet.command);
+    session.insert(command);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _active == session && _sessions.contains(session)) {
         session.focus.requestFocus();
@@ -368,7 +382,12 @@ class _WorkspaceState extends State<_Workspace> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final page in [_Page.snippets, _Page.guide, _Page.settings])
+            for (final page in [
+              _Page.operations,
+              _Page.snippets,
+              _Page.guide,
+              _Page.settings,
+            ])
               ListTile(
                 leading: Icon(page.icon, size: 19, color: Colorset.accent),
                 title: Text(page.label),
@@ -510,6 +529,7 @@ class _WorkspaceState extends State<_Workspace> {
               onFavorite: _store.toggleFavorite,
               onNew: _edit,
               onGuide: _openGuide,
+              onOperations: () => _navigate(_Page.operations),
               onHosts: () => _navigate(_Page.hosts),
               onSnippets: () => _navigate(_Page.snippets),
               onInsert: _insert,
@@ -530,6 +550,13 @@ class _WorkspaceState extends State<_Workspace> {
               active: _active,
               onSelect: _select,
               onNew: () => _pickHost(filesOnly: true),
+            ),
+            _Page.operations => OperationsPage(
+              sessions: _sessions,
+              active: _active,
+              onSelect: _select,
+              onConnect: () => _pickHost(landing: _Page.operations),
+              onInsert: _insertCommand,
             ),
             _Page.snippets => SnippetsPage(
               snippets: _store.snippets,

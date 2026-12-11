@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SSH Helper · VNC</title>
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+  <header>
+    <span id="status" role="status">正在连接 VNC</span>
+    <button id="keyboard" type="button" disabled>键盘</button>
+    <button id="fit" type="button" disabled>实际大小</button>
+    <button id="ctrl-alt-del" type="button" disabled>Ctrl+Alt+Del</button>
+  </header>
+  <div id="desktop" aria-label="远程桌面"></div>
+  <form id="credentials" hidden>
+    <label id="user-label" hidden>VNC 用户名 <input id="username" autocomplete="off"></label>
+    <label id="password-label" hidden>VNC 密码 <input id="password" type="password" autocomplete="off"></label>
+    <button type="submit">登录 VNC</button>
+  </form>
+  <form id="text-entry" hidden>
+    <input id="text" aria-label="发送文字" placeholder="输入文字" autocomplete="off">
+    <button type="submit">发送</button>
+    <button id="enter" type="button">Enter</button>
+    <button id="escape" type="button">Esc</button>
+    <button id="backspace" type="button" aria-label="退格">⌫</button>
+    <button id="dismiss" type="button">关闭键盘</button>
+  </form>
+  <script src="viewer.js" type="module"></script>
+</body>
+</html>

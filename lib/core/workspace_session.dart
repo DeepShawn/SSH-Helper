@@ -49,6 +49,7 @@ class WorkspaceSession extends ChangeNotifier {
   bool get ready => state == SessionState.ready;
   bool get terminalReady => ready && !filesOnly;
   bool get canStartForward => ready && !host.demo;
+  bool get canRunOperations => terminalReady && !host.demo;
 
   Future<void> launch({
     required List<HostProfile> route,
@@ -130,6 +131,27 @@ class WorkspaceSession extends ChangeNotifier {
     if (terminalReady) terminal.keyInput(key, ctrl: ctrl, alt: alt);
   }
 
+  Future<SSHSession> openOperation(String command) async {
+    final connection = _connection;
+    if (!canRunOperations || connection == null || connection.isClosed) {
+      throw StateError('请选择已连接的 SSH 终端。');
+    }
+    final channel = connection.client.execute(command);
+    return channel.timeout(
+      const Duration(seconds: 20),
+      onTimeout: () {
+        // A server that replies late may already have started the command.
+        unawaited(
+          channel.then<void>(
+            (session) => session.close(),
+            onError: (Object _, StackTrace _) {},
+          ),
+        );
+        throw TimeoutException('服务器未确认任务是否已启动。');
+      },
+    );
+  }
+
   Future<RemoteFiles> files() async {
     if (!ready) throw StateError('请先连接远程主机。');
     return _files ??= SshFiles(await _connection!.files());
@@ -154,6 +176,26 @@ class WorkspaceSession extends ChangeNotifier {
     forwards.add(forward);
     notifyListeners();
     return forward;
+  }
+
+  Future<SSHForwardChannel> openDesktopChannel(String host, int port) async {
+    final connection = _connection;
+    if (!canStartForward || connection == null || connection.isClosed) {
+      throw StateError('请先建立 SSH 连接。');
+    }
+    final request = connection.client.forwardLocal(host, port);
+    return request.timeout(
+      const Duration(seconds: 15),
+      onTimeout: () {
+        unawaited(
+          request.then<void>(
+            (channel) => channel.destroy(),
+            onError: (Object _, StackTrace _) {},
+          ),
+        );
+        throw TimeoutException('连接远程桌面服务超时。');
+      },
+    );
   }
 
   Future<void> removeForward(LocalForward forward) async {

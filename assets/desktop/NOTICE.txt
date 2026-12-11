@@ -1,0 +1,4 @@
+SSH Helper bundles noVNC 1.7.0 for the in-app VNC viewer.
+The rfb.js module was bundled from @novnc/novnc/core/rfb.js without source edits.
+Complete corresponding source: https://github.com/novnc/noVNC/tree/v1.7.0
+See the accompanying noVNC and pako licenses.

@@ -31,6 +31,19 @@ void main() {
       await tester.tap(find.text('文件传输').first);
       await tester.pumpAndSettle();
       expect(find.text('README.txt'), findsOneWidget);
+      if (viewport.width < 930) {
+        await tester.tap(find.text('更多'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text('运维工具'));
+      await tester.pumpAndSettle();
+      expect(find.text('Docker 容器'), findsOneWidget);
+      final preview = find.text('预览命令');
+      await tester.ensureVisible(preview);
+      await tester.tap(preview);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('docker pull nginx:alpine'), findsOneWidget);
+      expect(find.text('执行'), findsNothing);
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(const SizedBox.shrink());
